@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Kalorien</title>
+<meta name="theme-color" content="#ece1d1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kalorien">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="iconbtn" id="prevDay" aria-label="Vorheriger Tag">‹</button>
+  <div class="daytitle" id="dayTitle">Heute</div>
+  <button class="iconbtn" id="nextDay" aria-label="Nächster Tag">›</button>
+  <span class="net" id="netState"></span>
+</header>
+
+<main>
+  <!-- ================= HEUTE ================= -->
+  <section id="view-today" class="view active">
+    <div class="card hero">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 120 120" class="ring">
+          <circle cx="60" cy="60" r="52" class="ring-bg"/>
+          <circle cx="60" cy="60" r="52" class="ring-fg" id="ringFg"/>
+        </svg>
+        <div class="ring-text">
+          <div class="big" id="remaining">0</div>
+          <div class="small" id="remainingLabel">kcal übrig</div>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div><span class="lbl">Gegessen</span><span class="val" id="eaten">0</span></div>
+        <div><span class="lbl">Ziel</span><span class="val" id="goalVal">0</span></div>
+        <div><span class="lbl">Verbrauch</span><span class="val" id="tdeeVal">0</span></div>
+        <div><span class="lbl">Defizit bisher</span><span class="val accent" id="deficit">0</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h3>Wochenbudget</h3><span class="streak" id="streakBadge"></span></div>
+      <div class="mhead"><span id="weekTxt">0 / 0 kcal</span><span id="weekLeft"></span></div>
+      <div class="bar"><i id="weekBar" class="w"></i></div>
+      <p class="hint" id="weekHint"></p>
+    </div>
+
+    <div class="card macros">
+      <div class="macro"><div class="mhead"><span>Eiweiß</span><span id="pTxt">0 / 0 g</span></div><div class="bar"><i id="pBar" class="p"></i></div></div>
+      <div class="macro"><div class="mhead"><span>Kohlenhydrate</span><span id="cTxt">0 / 0 g</span></div><div class="bar"><i id="cBar" class="c"></i></div></div>
+      <div class="macro"><div class="mhead"><span>Fett</span><span id="fTxt">0 / 0 g</span></div><div class="bar"><i id="fBar" class="f"></i></div></div>
+      <div class="micro" id="microTxt"></div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h3>Wasser</h3><span class="unit" id="waterTxt"></span></div>
+      <div class="water">
+        <button class="roundbtn" id="waterMinus" aria-label="Glas weniger">−</button>
+        <div class="glasses" id="glasses"></div>
+        <button class="roundbtn" id="waterPlus" aria-label="Glas mehr">＋</button>
+      </div>
+    </div>
+
+    <button class="btn ghost full repeat" id="repeatDay" hidden>↺ Gestern komplett wiederholen</button>
+    <div id="meals"></div>
+
+    <div class="card">
+      <div class="row between">
+        <h3>Sport / Aktivität</h3>
+        <div class="row"><input type="text" inputmode="decimal" autocomplete="off" id="burned" class="mini" placeholder="0"><span class="unit">kcal</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LEBENSMITTEL ================= -->
+  <section id="view-products" class="view">
+    <div class="card">
+      <input type="search" id="prodSearch" placeholder="Gespeicherte Lebensmittel suchen…">
+      <div class="grid2">
+        <button class="btn ghost" id="newProductBtn">＋ Lebensmittel</button>
+        <button class="btn ghost" id="newRecipeBtn">＋ Rezept</button>
+      </div>
+    </div>
+    <ul class="list card" id="productList"></ul>
+  </section>
+
+  <!-- ================= VERLAUF ================= -->
+  <section id="view-history" class="view">
+    <div class="seg" id="rangeSeg">
+      <button data-r="7" class="on">7 Tage</button><button data-r="30">30 Tage</button><button data-r="365">12 Monate</button>
+    </div>
+    <div class="card">
+      <h3 id="chartTitle">Kalorien</h3>
+      <div class="chart" id="chart"></div>
+      <div class="hero-stats two">
+        <div><span class="lbl">Ø gegessen</span><span class="val" id="avgEaten">–</span></div>
+        <div><span class="lbl">Defizit gesamt</span><span class="val accent" id="sumDeficit">–</span></div>
+        <div><span class="lbl">Tage im Ziel</span><span class="val" id="daysOk">–</span></div>
+        <div><span class="lbl">Serie aktuell</span><span class="val" id="streakVal">–</span></div>
+      </div>
+      <p class="hint" id="fatHint"></p>
+    </div>
+    <div class="card">
+      <h3>Gewicht</h3>
+      <div class="row">
+        <input type="text" inputmode="decimal" autocomplete="off" id="weightInput" placeholder="Gewicht heute in kg">
+        <button class="btn nomargin" id="weightSave">Speichern</button>
+      </div>
+      <div class="wchart" id="weightChart"></div>
+      <p class="hint" id="weightTxt"></p>
+      <p class="hint" id="weightCompare"></p>
+      <ul class="list" id="weightList"></ul>
+    </div>
+    <ul class="list card" id="historyList"></ul>
+  </section>
+
+  <!-- ================= EINSTELLUNGEN ================= -->
+  <section id="view-settings" class="view">
+    <div class="card">
+      <h3>Ziele</h3>
+      <label>Täglicher Kalorienverbrauch (Gesamtumsatz)<input type="text" inputmode="decimal" autocomplete="off" id="sTdee"></label>
+      <label>Kalorienziel pro Tag<input type="text" inputmode="decimal" autocomplete="off" id="sGoal"></label>
+      <div class="grid3">
+        <label>Eiweiß g<input type="text" inputmode="decimal" autocomplete="off" id="sP"></label>
+        <label>KH g<input type="text" inputmode="decimal" autocomplete="off" id="sC"></label>
+        <label>Fett g<input type="text" inputmode="decimal" autocomplete="off" id="sF"></label>
+      </div>
+      <label>Wasserziel (Gläser à 250 ml)<input type="text" inputmode="decimal" autocomplete="off" id="sWater"></label>
+      <button class="btn full" id="saveSettings">Speichern</button>
+    </div>
+    <div class="card">
+      <h3>Verbrauch berechnen</h3>
+      <div class="grid3">
+        <label>Gewicht kg<input type="text" inputmode="decimal" autocomplete="off" id="cW"></label>
+        <label>Größe cm<input type="text" inputmode="decimal" autocomplete="off" id="cH"></label>
+        <label>Alter<input type="text" inputmode="decimal" autocomplete="off" id="cA"></label>
+      </div>
+      <div class="grid2">
+        <label>Geschlecht<select id="cS"><option value="m">männlich</option><option value="w">weiblich</option></select></label>
+        <label>Aktivität<select id="cAct">
+          <option value="1.2">kaum Bewegung</option>
+          <option value="1.375">leicht aktiv</option>
+          <option value="1.55" selected>mäßig aktiv</option>
+          <option value="1.725">sehr aktiv</option>
+          <option value="1.9">extrem aktiv</option>
+        </select></label>
+      </div>
+      <label>Gewünschtes Defizit pro Tag<select id="cDef">
+        <option value="300">300 kcal (sanft)</option>
+        <option value="500" selected>500 kcal (≈ 0,5 kg/Woche)</option>
+        <option value="750">750 kcal</option>
+      </select></label>
+      <button class="btn ghost full" id="calcBtn">Berechnen &amp; übernehmen</button>
+      <p class="hint" id="calcOut"></p>
+      <label class="check"><input type="checkbox" id="cAuto"><span>Ziele automatisch anpassen, wenn ich ein neues Gewicht eintrage</span></label>
+    </div>
+    <div class="card">
+      <h3>Daten</h3>
+      <p class="hint">Alle Daten liegen nur auf diesem Gerät. Mach ab und zu ein Backup.</p>
+      <p class="hint" id="lastBackup"></p>
+      <div class="grid2">
+        <button class="btn ghost" id="exportBtn">Backup exportieren</button>
+        <button class="btn ghost" id="importBtn">Backup importieren</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+  </section>
+</main>
+
+<button class="fab" id="fab" aria-label="Hinzufügen">＋</button>
+
+<nav class="tabs">
+  <button data-view="today" class="active"><span>●</span>Heute</button>
+  <button data-view="products"><span>☰</span>Lebensmittel</button>
+  <button id="tabScan" class="scan"><span>▥</span>Scannen</button>
+  <button data-view="history"><span>▤</span>Verlauf</button>
+  <button data-view="settings"><span>⚙</span>Ziele</button>
+</nav>
+
+<!-- Scanner -->
+<div class="sheet full" id="scanSheet" hidden>
+  <div class="scanbox">
+    <video id="video" playsinline muted></video>
+    <div class="frame"></div>
+    <div class="scanmsg" id="scanMsg">Barcode in den Rahmen halten</div>
+    <button class="torch" id="torchBtn" hidden>Licht</button>
+  </div>
+  <div class="scanbar">
+    <input type="text" inputmode="numeric" id="manualCode" placeholder="oder Barcode eintippen">
+    <button class="btn" id="manualGo">OK</button>
+    <button class="btn ghost" id="scanClose">Schließen</button>
+  </div>
+</div>
+
+<!-- Hinzufügen -->
+<div class="sheet" id="addSheet" hidden>
+  <div class="panel">
+    <h3>Hinzufügen zu</h3>
+    <div class="seg small" id="addMealSeg"></div>
+    <button class="btn full" id="addScan">Barcode scannen</button>
+    <input type="search" id="quickSearch" placeholder="Gespeichertes Lebensmittel suchen…">
+    <ul class="list" id="quickList"></ul>
+    <div class="grid3">
+      <button class="btn ghost" id="addNewProd">Neues Lebensmittel</button>
+      <button class="btn ghost" id="addRecipe">Neues Rezept</button>
+      <button class="btn ghost" id="addQuick">Nur Kalorien</button>
+    </div>
+    <button class="btn ghost full" data-close>Abbrechen</button>
+  </div>
+</div>
+
+<!-- Menge -->
+<div class="sheet" id="amountSheet" hidden>
+  <div class="panel">
+    <div class="prodhead">
+      <div class="grow">
+        <h3 id="aName">Produkt</h3>
+        <div class="sub" id="aSub"></div>
+      </div>
+      <button class="star" id="aFav" aria-label="Favorit">☆</button>
+    </div>
+    <div class="seg small" id="aMeal"></div>
+    <div class="gramrow">
+      <input type="text" inputmode="decimal" autocomplete="off" id="aGrams" value="100">
+      <span>g</span>
+    </div>
+    <div class="chips" id="aChips"></div>
+    <div class="result">
+      <div><b id="rK">0</b><span>kcal</span></div>
+      <div><b id="rP">0</b><span>Eiweiß g</span></div>
+      <div><b id="rC">0</b><span>KH g</span></div>
+      <div><b id="rF">0</b><span>Fett g</span></div>
+    </div>
+    <div class="per100" id="aMicro"></div>
+    <div class="per100" id="aPer100"></div>
+    <button class="btn full" id="aSave">Eintragen</button>
+    <div class="grid2">
+      <button class="btn ghost" id="aEdit">Werte bearbeiten</button>
+      <button class="btn ghost" data-close>Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lebensmittel -->
+<div class="sheet" id="prodSheet" hidden>
+  <div class="panel">
+    <h3 id="pTitle">Lebensmittel</h3>
+    <p class="hint" id="pHint"></p>
+    <label>Name<input type="text" id="pName"></label>
+    <label>Barcode (optional)<input type="text" inputmode="numeric" id="pCode"></label>
+    <p class="hint">Nährwerte <b>pro 100 g</b> (steht auf der Verpackung):</p>
+    <div class="grid2">
+      <label>Kalorien kcal<input type="text" inputmode="decimal" autocomplete="off" id="pK"></label>
+      <label>Eiweiß g<input type="text" inputmode="decimal" autocomplete="off" id="pP"></label>
+      <label>Kohlenhydrate g<input type="text" inputmode="decimal" autocomplete="off" id="pC"></label>
+      <label>Fett g<input type="text" inputmode="decimal" autocomplete="off" id="pF"></label>
+    </div>
+    <div class="grid3">
+      <label>davon Zucker g<input type="text" inputmode="decimal" autocomplete="off" id="pSugar"></label>
+      <label>Ballaststoffe g<input type="text" inputmode="decimal" autocomplete="off" id="pFiber"></label>
+      <label>Salz g<input type="text" inputmode="decimal" autocomplete="off" id="pSalt"></label>
+    </div>
+    <label>Portionsgröße g (optional)<input type="text" inputmode="decimal" autocomplete="off" id="pPortion"></label>
+    <button class="btn full" id="pSave">Speichern &amp; weiter</button>
+    <button class="btn danger full" id="pDelete" hidden>Lebensmittel löschen</button>
+    <button class="btn ghost full" data-close>Abbrechen</button>
+  </div>
+</div>
+
+<!-- Rezept -->
+<div class="sheet" id="recipeSheet" hidden>
+  <div class="panel">
+    <h3 id="rTitle">Neues Rezept</h3>
+    <label>Name des Rezepts<input type="text" id="rName" placeholder="z. B. Overnight Oats"></label>
+    <h4>Zutaten</h4>
+    <ul class="list" id="rItems"></ul>
+    <p class="empty" id="rEmpty">Noch keine Zutaten. Suche unten oder scanne sie.</p>
+    <input type="search" id="rSearch" placeholder="Zutat suchen und hinzufügen…">
+    <ul class="list" id="rResults"></ul>
+    <button class="btn ghost full" id="rScan">Zutat scannen</button>
+    <label>Gewicht nach dem Kochen in g (optional)<input type="text" inputmode="decimal" autocomplete="off" id="rTotal"></label>
+    <p class="hint">Leer lassen = Summe der Zutaten. Abwiegen lohnt sich, wenn beim Kochen Wasser verdampft oder Nudeln/Reis Wasser aufnehmen.</p>
+    <div class="per100" id="rPreview"></div>
+    <label>Portionsgröße g (optional)<input type="text" inputmode="decimal" autocomplete="off" id="rPortion"></label>
+    <button class="btn full" id="rSave">Rezept speichern &amp; weiter</button>
+    <button class="btn danger full" id="rDelete" hidden>Rezept löschen</button>
+    <button class="btn ghost full" data-close>Abbrechen</button>
+  </div>
+</div>
+
+<!-- Nur Kalorien -->
+<div class="sheet" id="quickSheet" hidden>
+  <div class="panel">
+    <h3>Schnelleintrag</h3>
+    <div class="seg small" id="qMeal"></div>
+    <label>Bezeichnung<input type="text" id="qName" placeholder="z. B. Restaurant"></label>
+    <div class="grid2">
+      <label>Kalorien<input type="text" inputmode="decimal" autocomplete="off" id="qK"></label>
+      <label>Eiweiß g<input type="text" inputmode="decimal" autocomplete="off" id="qP"></label>
+      <label>KH g<input type="text" inputmode="decimal" autocomplete="off" id="qC"></label>
+      <label>Fett g<input type="text" inputmode="decimal" autocomplete="off" id="qF"></label>
+    </div>
+    <button class="btn full" id="qSave">Eintragen</button>
+    <button class="btn ghost full" data-close>Abbrechen</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastBtn" hidden>Rückgängig</button></div>
+
+<script src="zxing.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
